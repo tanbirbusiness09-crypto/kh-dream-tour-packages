@@ -1117,6 +1117,21 @@ img.loaded{opacity:1}
 .clean-card .card-body h3{transition:color .35s var(--ease)}
 .clean-card:hover .card-body h3,.clean-card:focus-visible .card-body h3{color:var(--brand)}
 @media(prefers-reduced-motion:reduce){.clean-card .card-body h3{transition:none}}
+
+/* v12: red arrow circle on package-card photos — hover reveal (visa-page style), always visible on touch */
+.card-img{display:block}
+.photo-arrow{position:absolute;right:14px;bottom:14px;z-index:4;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f22636,var(--brand-d));color:#fff;box-shadow:0 12px 26px rgba(225,29,46,.45);pointer-events:none;opacity:0;transform:translateY(10px) scale(.82);transition:opacity .45s var(--ease),transform .5s var(--ease)}
+.photo-arrow .ic{width:20px;height:20px}
+.clean-card:hover .photo-arrow,.clean-card:focus-visible .photo-arrow,
+.dest-card:hover .photo-arrow,.dest-card:focus-visible .photo-arrow,
+.gal-item:hover .photo-arrow,.gal-item:focus-visible .photo-arrow{opacity:1;transform:none}
+.clean-card:active .photo-arrow,.dest-card:active .photo-arrow,.gal-item:active .photo-arrow{transform:scale(.92)}
+.gal-item .gal-cap{right:66px}
+@media(hover:none),(pointer:coarse){
+ .photo-arrow{opacity:.95;transform:none;width:38px;height:38px;right:11px;bottom:11px}
+ .photo-arrow .ic{width:17px;height:17px}
+}
+@media(prefers-reduced-motion:reduce){.photo-arrow{transition:none;transform:none}}
 </style>
 </head>
 <body>
@@ -1550,7 +1565,7 @@ function destinationsHTML(t){
   const tours=PACKAGES.filter(x=>x.en.toLowerCase().includes(p.en.split(" —")[0].split(" (")[0].toLowerCase().replace("uae","dubai"))||x.id===id).length;
   return '<button class="dest-card" data-open="'+p.id+'"><img src="'+p.img+'" alt="'+esc(nm(p))+'" loading="lazy"/><span class="shade"></span>'
   +'<span class="dest-tours">'+Math.max(tours,1)+'+ '+t.toursLbl+'</span>'
-  +'<span class="dest-body"><h3>'+esc(shortName(p))+'</h3><span class="dp">'+t.startingPrice+"*"+priceHTML(p)+"</span></span></button>";
+  +'<span class="dest-body"><h3>'+esc(shortName(p))+'</h3><span class="dp">'+t.startingPrice+"*"+priceHTML(p)+"</span></span>"+'<span class="photo-arrow" aria-hidden="true">'+ic("arrow")+'</span>'+"</button>";
  }).join("");
  return '<section class="wrap sec" id="destinations"><div class="dest-panel reveal">'
  +'<div class="dest-head"><div class="sec-head"><h2 class="h-small">'+t.destTitle+'</h2><p class="sub">'+t.destSub+"</p></div>"
@@ -1628,7 +1643,7 @@ function flagsHTML(p){
 
 function cardHTML(p,t,i){
  return '<button class="card clean-card reveal" style="transition-delay:'+Math.min(i%4,3)*70+'ms" data-open="'+p.id+'">'
- +'<span class="card-img"><img src="'+p.img+'" alt="'+esc(nm(p))+'" loading="lazy"/></span>'
+ +'<span class="card-img"><img src="'+p.img+'" alt="'+esc(nm(p))+'" loading="lazy"/>'+'<span class="photo-arrow" aria-hidden="true">'+ic("arrow")+'</span></span>'
  +'<span class="card-body">'+flagsHTML(p)+'<h3>'+esc(nm(p))+'</h3>'
  +'<span class="clean-price"><span class="from-lbl">'+t.startingFrom+'</span><span class="card-price">'+priceHTML(p)+"</span></span>"
  +"</span></button>";
@@ -1866,7 +1881,7 @@ function galleryHTML(t){
   const p=byId(id);
   return '<button class="gal-item'+((i===0||i===ids.length-1)?" wide":"")+' reveal" style="transition-delay:'+(i%4)*80+'ms" data-open="'+p.id+'">'
   +'<img src="'+p.img+'" alt="'+esc(nm(p))+'" loading="lazy"/><span class="shade"></span>'
-  +'<span class="gal-cap"><b>'+esc(shortName(p))+"</b></span></button>";
+  +'<span class="gal-cap"><b>'+esc(shortName(p))+"</b></span>"+'<span class="photo-arrow" aria-hidden="true">'+ic("arrow")+'</span>'+"</button>";
  }).join("");
  return '<section class="wrap sec" id="gallery"><div class="sec-head reveal"><div class="script sec-kicker">'+t.galKicker+"</div><h2>"+t.galTitle+'</h2><p class="sub">'+t.galSub+"</p></div>"
  +'<div class="gal-grid">'+items+"</div></section>";
