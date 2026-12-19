@@ -1094,6 +1094,22 @@ img.loaded{opacity:1}
 .pkg-toggle[aria-expanded="true"] .ic{transform:rotate(-90deg)}
 @media(max-width:640px){.pkg-count{margin-left:0;flex:1 1 100%}.pkg-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.pkg-more,.pkg-more.open{transition:none}.pkg-toggle .ic{transition:none}}
+
+/* v10: trending thumbnails must never stay invisible (fade rule outranked img.loaded) + gallery restored */
+.trend-mini .tm-img{display:block;background:linear-gradient(135deg,var(--navy),var(--navy2));flex:0 0 42%}
+.trend-mini .tm-img img{display:block;opacity:1}
+.trend-mini .tm-body{flex:1 1 auto;min-width:0}
+.trend-mini .tm-arrow{flex-shrink:0}
+.gal-item{background:linear-gradient(135deg,var(--navy),var(--navy2))}
+.gal-item img{display:block;opacity:1}
+@media(max-width:560px){
+ .trend-mini .tm-img{flex-basis:36%;width:36%}
+ .trend-mini .tm-body{padding:12px 2px 12px 12px}
+ .trend-mini .tm-route{gap:5px 9px;font-size:11.5px}
+ .trend-mini .tm-arrow{width:36px;height:36px;margin:0 10px 0 4px}
+ .gal-grid{gap:12px}
+ .gal-item{height:150px}
+}
 </style>
 </head>
 <body>
@@ -1295,6 +1311,8 @@ en:{
         ["users","For Families & Couples","Family vacations, honeymoons and group trips planned with care."]],
  revKicker:"Traveller stories",revTitle:"What Our Travellers Say",
  revNote:"Sample reviews shown as placeholders — real customer reviews will be added here soon.",
+ galKicker:"Travel moments",galTitle:"Travellers' Favourite Destinations",
+ galSub:"A glimpse of the places waiting for you — tap any photo to see the package.",
  aboutKicker:"About KH DREAM",aboutTitle:"Travel, Planned A to Z",
  aboutText:"KH DREAM SERVICES LTD arranges complete tour packages for residents of Saudi Arabia — return flight booking, hotel booking, airport transfers, sightseeing, meals and visa support, all in one package. Choose a single-country holiday or a 2–3 country combo, message us on WhatsApp in Bangla or English, and we plan the whole journey for you.",
  aboutPoints:["Flight + hotel booking in every package","Single-country & 2–3 country combo tours","Visa support with full document guidance","Bangla & English support on WhatsApp"],
@@ -1397,6 +1415,8 @@ bn:{
         ["users","পরিবার ও দম্পতিদের জন্য","ফ্যামিলি ভ্যাকেশন, হানিমুন ও গ্রুপ ট্রিপ যত্নে পরিকল্পিত।"]],
  revKicker:"যাত্রীদের গল্প",revTitle:"আমাদের যাত্রীরা যা বলেন",
  revNote:"নমুনা রিভিউ প্লেসহোল্ডার হিসেবে দেখানো হচ্ছে — আসল কাস্টমার রিভিউ শীঘ্রই এখানে যোগ হবে।",
+ galKicker:"ভ্রমণের মুহূর্ত",galTitle:"যাত্রীদের প্রিয় গন্তব্য",
+ galSub:"আপনার জন্য অপেক্ষমাণ জায়গাগুলোর এক ঝলক — যেকোনো ছবিতে ট্যাপ করলেই প্যাকেজ দেখতে পাবেন।",
  aboutKicker:"KH DREAM সম্পর্কে",aboutTitle:"ভ্রমণ, A থেকে Z পরিকল্পিত",
  aboutText:"KH DREAM SERVICES LTD সৌদি আরবের বাসিন্দাদের জন্য সম্পূর্ণ ট্যুর প্যাকেজ আয়োজন করে — রিটার্ন ফ্লাইট বুকিং, হোটেল বুকিং, এয়ারপোর্ট ট্রান্সফার, সাইটসিইং, খাবার ও ভিসা সাপোর্ট, সব এক প্যাকেজে। এক দেশের ছুটি বা ২–৩ দেশের কম্বো বেছে নিন, বাংলা বা ইংরেজিতে WhatsApp-এ মেসেজ করুন — পুরো যাত্রার পরিকল্পনা আমাদের।",
  aboutPoints:["প্রতিটি প্যাকেজে ফ্লাইট + হোটেল বুকিং","এক দেশ ও ২–৩ দেশের কম্বো ট্যুর","সম্পূর্ণ ডকুমেন্ট গাইডলাইনসহ ভিসা সাপোর্ট","WhatsApp-এ বাংলা ও ইংরেজি সাপোর্ট"],
@@ -1799,6 +1819,17 @@ function whyHTML(t){
  +'<div class="why-band-in reveal"><h2>'+t.planTitle+"</h2><p>"+t.planSub+"</p></div></div>"
  +'<div class="wrap"><div class="why-grid">'+t.why.map((w,i)=>'<div class="why-card reveal" style="transition-delay:'+(i%4)*80+'ms"><span class="why-ic">'+ic(w[0])+"</span><h3>"+w[1]+"</h3><p>"+w[2]+"</p></div>").join("")+"</div></div></section>";
 }
+function galleryHTML(t){
+ const ids=["turkey","maldives","dubai","georgia","egypt","bali"];
+ const items=ids.map((id,i)=>{
+  const p=byId(id);
+  return '<button class="gal-item'+((i===0||i===ids.length-1)?" wide":"")+' reveal" style="transition-delay:'+(i%4)*80+'ms" data-open="'+p.id+'">'
+  +'<img src="'+p.img+'" alt="'+esc(nm(p))+'" loading="lazy"/><span class="shade"></span>'
+  +'<span class="gal-cap"><b>'+esc(shortName(p))+"</b></span></button>";
+ }).join("");
+ return '<section class="wrap sec" id="gallery"><div class="sec-head reveal"><div class="script sec-kicker">'+t.galKicker+"</div><h2>"+t.galTitle+'</h2><p class="sub">'+t.galSub+"</p></div>"
+ +'<div class="gal-grid">'+items+"</div></section>";
+}
 function faqHTML(t){
  return '<section class="wrap sec" id="faq"><div class="faq"><div class="sec-head center reveal" style="margin-bottom:26px"><div class="script sec-kicker">'+t.faqKicker+"</div><h2>"+t.faqTitle+"</h2></div>"
  +t.faq.map((f,i)=>'<div class="faq-item'+(i===0?" open":"")+'"><button class="faq-q" data-faq="'+i+'"><span>'+f[0]+'</span><span class="plus">+</span></button><div class="faq-a"><span>'+f[1]+"</span></div></div>").join("")
@@ -1890,7 +1921,7 @@ function detailHTML(p,t){
 
 /* ---------- RENDER ---------- */
 function homeHTML(t){
- return '<main class="page'+pageDir+'">'+heroHTML(t)+trendingHTML(t)+destinationsHTML(t)+servicesHTML(t)+packagesHTML(t)+comboHTML(t)+trust2HTML(t)+enquiryHTML(t)+whyHTML(t)+reviewsHTML(t)+faqHTML(t)+aboutHTML(t)+'</main>';
+ return '<main class="page'+pageDir+'">'+heroHTML(t)+trendingHTML(t)+destinationsHTML(t)+servicesHTML(t)+packagesHTML(t)+comboHTML(t)+trust2HTML(t)+enquiryHTML(t)+whyHTML(t)+reviewsHTML(t)+galleryHTML(t)+faqHTML(t)+aboutHTML(t)+'</main>';
 }
 function render(keepScroll,dir,restoreY){
  const t=T[lang];
