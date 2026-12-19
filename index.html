@@ -1110,6 +1110,13 @@ img.loaded{opacity:1}
  .gal-grid{gap:12px}
  .gal-item{height:150px}
 }
+/* v11: country flags on clean package cards + red title on hover */
+.card-flags{display:flex;gap:7px;margin-bottom:10px}
+.flag{display:block;width:36px;height:24px;border-radius:4px;overflow:hidden;flex-shrink:0;box-shadow:0 2px 7px rgba(13,20,64,.22);outline:1px solid rgba(13,20,64,.14);outline-offset:-1px}
+.flag svg{display:block;width:100%;height:100%}
+.clean-card .card-body h3{transition:color .35s var(--ease)}
+.clean-card:hover .card-body h3,.clean-card:focus-visible .card-body h3{color:var(--brand)}
+@media(prefers-reduced-motion:reduce){.clean-card .card-body h3{transition:none}}
 </style>
 </head>
 <body>
@@ -1584,11 +1591,45 @@ function servicesHTML(t){
  +'<div class="svc-cards">'+cards+"</div></div></div></section>";
 }
 /* ---------- PACKAGES ---------- */
+/* Rectangular country flags (inline SVG, drawn per country code) */
+function starPts(cx,cy,r){
+ const pts=[];
+ for(let i=0;i<10;i++){
+  const rad=i%2?r*.42:r,a=-Math.PI/2+i*Math.PI/5;
+  pts.push((cx+rad*Math.cos(a)).toFixed(1)+","+(cy+rad*Math.sin(a)).toFixed(1));
+ }
+ return pts.join(" ");
+}
+const star=(cx,cy,r,fill)=>'<polygon points="'+starPts(cx,cy,r)+'" fill="'+fill+'"/>';
+const cres=(cx,cy,r,fg,bg)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fg+'"/><circle cx="'+(cx+r*.42)+'" cy="'+cy+'" r="'+(r*.84)+'" fill="'+bg+'"/>';
+const FLAGS={
+ VN:'<rect width="60" height="40" fill="#da251d"/>'+star(30,20,10,"#ffde00"),
+ GR:'<rect width="60" height="40" fill="#0d5eaf"/>'+[1,3,5,7].map(i=>'<rect y="'+(i*40/9).toFixed(1)+'" width="60" height="4.5" fill="#fff"/>').join("")+'<rect width="22.2" height="22.2" fill="#0d5eaf"/><rect x="8.9" width="4.4" height="22.2" fill="#fff"/><rect y="8.9" width="22.2" height="4.4" fill="#fff"/>',
+ SG:'<rect width="60" height="20" fill="#ef3340"/><rect y="20" width="60" height="20" fill="#fff"/>'+cres(12,10,6,"#fff","#ef3340")+'<g fill="#fff"><circle cx="23" cy="5.5" r="1.4"/><circle cx="27" cy="8.5" r="1.4"/><circle cx="25.5" cy="13.5" r="1.4"/><circle cx="20.5" cy="13.5" r="1.4"/><circle cx="19" cy="8.5" r="1.4"/></g>',
+ MY:'<rect width="60" height="40" fill="#fff"/>'+[0,2,4,6,8,10,12].map(i=>'<rect y="'+(i*40/14).toFixed(1)+'" width="60" height="2.9" fill="#cc0001"/>').join("")+'<rect width="30" height="22.9" fill="#010066"/>'+cres(10.5,11.4,6.5,"#fc0","#010066")+star(21.5,11.4,4.6,"#fc0"),
+ FR:'<rect width="20" height="40" fill="#0055a4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ef4135"/>',
+ CH:'<rect width="60" height="40" fill="#da291c"/><rect x="26" y="9" width="8" height="22" fill="#fff"/><rect x="19" y="16" width="22" height="8" fill="#fff"/>',
+ IN:'<rect width="60" height="13.4" fill="#f93"/><rect y="13.4" width="60" height="13.3" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#138808"/><circle cx="30" cy="20" r="5" fill="none" stroke="#000080" stroke-width="1.5"/><circle cx="30" cy="20" r="1.2" fill="#000080"/>',
+ TR:'<rect width="60" height="40" fill="#e30a17"/>'+cres(25,20,10,"#fff","#e30a17")+star(39.5,20,5,"#fff"),
+ TH:'<rect width="60" height="40" fill="#a51931"/><rect y="6.7" width="60" height="26.6" fill="#fff"/><rect y="13.3" width="60" height="13.4" fill="#2d2a4a"/>',
+ MV:'<rect width="60" height="40" fill="#d21034"/><rect x="10" y="8" width="40" height="24" fill="#007e3a"/>'+cres(27,20,7,"#fff","#007e3a"),
+ GE:'<rect width="60" height="40" fill="#fff"/><rect x="26.5" width="7" height="40" fill="#e8112d"/><rect y="16.5" width="60" height="7" fill="#e8112d"/>'+[[14,9],[46,9],[14,31],[46,31]].map(c=>'<rect x="'+(c[0]-1.4)+'" y="'+(c[1]-4.2)+'" width="2.8" height="8.4" fill="#e8112d"/><rect x="'+(c[0]-4.2)+'" y="'+(c[1]-1.4)+'" width="8.4" height="2.8" fill="#e8112d"/>').join(""),
+ AZ:'<rect width="60" height="13.4" fill="#00b5e2"/><rect y="13.4" width="60" height="13.3" fill="#ef3340"/><rect y="26.7" width="60" height="13.3" fill="#509e2f"/>'+cres(26,20,5.5,"#fff","#ef3340")+star(36,20,4,"#fff"),
+ EG:'<rect width="60" height="13.4" fill="#ce1126"/><rect y="13.4" width="60" height="13.3" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#000"/><rect x="27.5" y="15" width="5" height="10" fill="#c09300"/><rect x="24" y="23.5" width="12" height="1.8" fill="#c09300"/>',
+ AE:'<rect width="60" height="13.4" fill="#00732f"/><rect y="13.4" width="60" height="13.3" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#000"/><rect width="15" height="40" fill="#e00000"/>',
+ ID:'<rect width="60" height="20" fill="#e70011"/><rect y="20" width="60" height="20" fill="#fff"/>',
+ LK:'<rect width="60" height="40" fill="#8d153a"/><rect x="2" y="2" width="56" height="36" fill="none" stroke="#eb7400" stroke-width="2.4"/><rect x="5" y="5" width="7" height="30" fill="#00534e"/><rect x="13" y="5" width="7" height="30" fill="#eb7400"/><circle cx="39" cy="18" r="6.5" fill="#f7b500"/><rect x="34.5" y="23.5" width="9" height="3.2" fill="#f7b500"/><g fill="#f7b500"><circle cx="26" cy="9" r="1.8"/><circle cx="52" cy="9" r="1.8"/><circle cx="26" cy="31" r="1.8"/><circle cx="52" cy="31" r="1.8"/></g>',
+ MA:'<rect width="60" height="40" fill="#c1272d"/><polygon points="'+starPts(30,20,9)+'" fill="none" stroke="#006233" stroke-width="1.7" stroke-linejoin="round"/>'
+};
+function flagsHTML(p){
+ const codes=p.flags.trim().split(/\s+/).map(tok=>[...tok].map(c=>String.fromCharCode(c.codePointAt(0)-0x1F1E6+65)).join(""));
+ return '<span class="card-flags" aria-hidden="true">'+codes.map(code=>'<span class="flag"><svg viewBox="0 0 60 40" preserveAspectRatio="none">'+(FLAGS[code]||"")+"</svg></span>").join("")+"</span>";
+}
 
 function cardHTML(p,t,i){
  return '<button class="card clean-card reveal" style="transition-delay:'+Math.min(i%4,3)*70+'ms" data-open="'+p.id+'">'
  +'<span class="card-img"><img src="'+p.img+'" alt="'+esc(nm(p))+'" loading="lazy"/></span>'
- +'<span class="card-body"><h3>'+esc(nm(p))+'</h3>'
+ +'<span class="card-body">'+flagsHTML(p)+'<h3>'+esc(nm(p))+'</h3>'
  +'<span class="clean-price"><span class="from-lbl">'+t.startingFrom+'</span><span class="card-price">'+priceHTML(p)+"</span></span>"
  +"</span></button>";
 }
